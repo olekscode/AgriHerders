@@ -24,6 +24,17 @@ AHLandcover class >> landcoverName [
 	^ self name allButFirst: 2
 ]
 
+{ #category : 'accessing' }
+AHLandcover class >> landcoverNameAsLowercase [
+	"Answer my name without the prefix of the model, such as 'cultivatedVegetation' for AHCultivatedVegetation"
+
+	| string char |
+	string := self landcoverName.
+	char := string first asLowercase.
+	string at: 1 put: char.
+	^string
+]
+
 { #category : 'colors' }
 AHLandcover class >> myColor [
 

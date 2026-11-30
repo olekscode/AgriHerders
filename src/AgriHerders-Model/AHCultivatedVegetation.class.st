@@ -29,6 +29,12 @@ AHCultivatedVegetation class >> expectedYield: anObject [
 	expectedYield := anObject
 ]
 
+{ #category : 'colors' }
+AHCultivatedVegetation class >> myColor [
+
+	^ Color fromHexString: 'D35400'
+]
+
 { #category : 'accessing' }
 AHCultivatedVegetation class >> optimalFertility [
 

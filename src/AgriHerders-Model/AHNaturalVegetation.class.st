@@ -36,6 +36,12 @@ AHNaturalVegetation class >> maxIngestibleBiomass: anObject [
 	maxIngestibleBiomass := anObject
 ]
 
+{ #category : 'colors' }
+AHNaturalVegetation class >> myColor [
+
+	^ Color fromHexString: '2B7062'
+]
+
 { #category : 'control' }
 AHNaturalVegetation >> dryStep [
 	"la biomasse perd 90% (ou 40% si Foret)"

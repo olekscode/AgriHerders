@@ -24,9 +24,11 @@ AHFarm >> aspectFilled: look [
 
 	<aspect>
 	look
-		color: ((Color fromHexString: '486862') alpha: 0.2);
-		borderColor: Color red;
-		borderThickness: 0.1
+		color: owner color;
+		"color: ((Color fromHexString: '486862') alpha: 0.2);"
+		borderColor:
+			(owner color blacker "alpha: 0.3");
+		borderThickness: 0.08
 ]
 
 { #category : 'probes' }

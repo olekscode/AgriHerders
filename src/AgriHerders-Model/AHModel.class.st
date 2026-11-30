@@ -32,6 +32,27 @@ AHModel >> areCowsExtinguished [
 ]
 
 { #category : 'probes' }
+AHModel >> bushSize [
+	"return the size of the bush"
+	<probe>
+	^ (self plotsCoveredBy: AHBush) size
+]
+
+{ #category : 'probes' }
+AHModel >> cashewSize [
+	"return the size of the cashew"
+	<probe>
+	^ (self plotsCoveredBy: AHCashew) size
+]
+
+{ #category : 'probes' }
+AHModel >> cassaveSize [
+	"return the size of the cassava"
+	<probe>
+	^ (self plotsCoveredBy: AHCassava) size
+]
+
+{ #category : 'probes' }
 AHModel >> cattleSize [ 
 "retourne le nombre total de vaches, pour suivre l'evolution de tout le troupeau"
 
@@ -137,9 +158,14 @@ AHModel >> chartFarms [
 
 	<chart>
 	^ CMChart new
-		  title: 'Plots of each farm';
+		  title: 'Plots of farms';
 		  areasX: #currentTimeStep y: #numberOfPlots ofAll: AHFarm;
 		  yTitle: 'Plots';
+		add: (CMLineSeries new
+		         x: #currentTimeStep y: #freePlots;
+		         label: 'Free plots';
+		         color: CMColor black;
+		         yourself );
 		  yourself
 ]
 
@@ -175,11 +201,18 @@ AHModel >> chartLandUse [
 	"How do crops, fallows and natural covers share the land over the years?"
 
 	<chart>
-	^ CMChart new
-		  title: 'Land use';
-		  areasX: #currentTimeStep y: #landcover ofAll: AHPlot;
-		  yTitle: 'Plots';
-		  yourself
+	| aChart |
+	aChart := CMChart new
+		          title: 'Land use';
+		          yTitle: 'Plots';
+		          yourself.
+	{ AHForest. AHFallow. AHPasture. AHBush. AHCultivatedVegetation } do: [ :aClass |
+			aChart add: (CMAreaSeries new
+					 x: #currentTimeStep y: aClass landcoverNameAsLowercase , 'Size';
+					 label: aClass landcoverName;
+					 color: aClass myColor;
+					 yourself) ].
+	^ aChart
 ]
 
 { #category : 'charts' }
@@ -218,6 +251,7 @@ AHModel >> chartSoilFertility [
 		  add: (CMLineSeries new
 				   x: #currentTimeStep y: #naturalZoneFertility;
 				   label: 'Mean of natural covers';
+					color: AHNaturalVegetation myColor;
 				   yourself);
 		  yourself
 ]
@@ -230,7 +264,7 @@ AHModel >> chartSoilFertilitySpread [
 	^ CMChart new
 		  title: 'Soil fertility of the plots';
 		  boxesX: #currentTimeStep y: #soilFertility ofAll: AHPlot;
-		  hideLegend;
+		  "hideLegend;"
 		  yourself
 ]
 
@@ -264,6 +298,13 @@ AHModel >> corporalCondition [
 		   each heads * each corporalCondition ]) sum / heads) asFloat
 ]
 
+{ #category : 'probes' }
+AHModel >> cottonSize [
+	"return the size of the cotton"
+	<probe>
+	^ (self plotsCoveredBy: AHCotton) size
+]
+
 { #category : 'initialization' }
 AHModel >> createCattles [
 	"Je crée 10 troupeax pour chaque éleveur"
@@ -295,6 +336,14 @@ AHModel >> createOneFarmFrom: aListOfIDs forAgent: aTypeOfAgent [
 			ag moveTo: ag house.
 			(aFarm includesCell: ag house) ifFalse: [
 				aFarm addComponent: ag house ] ]
+]
+
+{ #category : 'probes' }
+AHModel >> cultivatedVegetationSize [
+	"return the size of the cultivated vegetation"
+
+	<probe>
+	^ (self plotsCoveredBy: AHCultivatedVegetation) size
 ]
 
 { #category : 'probes' }
@@ -338,6 +387,13 @@ AHModel >> expansionFrequency: anObject [
 ]
 
 { #category : 'probes' }
+AHModel >> fallowSize [
+	"return the size of the fallow"
+	<probe>
+	^ (self plotsCoveredBy: AHFallow) size
+]
+
+{ #category : 'probes' }
 AHModel >> farmsArea [
 
 	<probe>
@@ -346,9 +402,25 @@ AHModel >> farmsArea [
 
 { #category : 'accessing' }
 AHModel >> forestPlots [
-	"return the cells in  forest"
+	"return the plots in forest"
 
 	^ self plotsCoveredBy: AHForest
+]
+
+{ #category : 'probes' }
+AHModel >> forestSize [
+	"return the size of the forest"
+	<probe>
+	^ (self plotsCoveredBy: AHForest) size
+]
+
+{ #category : 'probes' }
+AHModel >> freePlots [
+	"Return the number of plots which do not belong to a farm"
+	<probe>
+	^ (self @@ AHPlot reject: [ :p | p belongsToSomebody ]) size
+
+	
 ]
 
 { #category : 'probes' }
@@ -457,6 +529,13 @@ AHModel >> isDrySeason [
 ]
 
 { #category : 'probes' }
+AHModel >> maizeSize [
+	"return the size of the maize"
+	<probe>
+	^ (self plotsCoveredBy: AHMaize) size
+]
+
+{ #category : 'probes' }
 AHModel >> mobileCC [
 	"evolution de CC moyen de tout le troupeau (moyenne pondérée) "
 
@@ -510,6 +589,13 @@ AHModel >> naturalZoneFertility [
 	^ (coll collect: [ :p | p soilFertility ]) average
 ]
 
+{ #category : 'probes' }
+AHModel >> pastureSize [
+	"return the size of the pasture"
+	<probe>
+	^ (self plotsCoveredBy: AHPasture) size
+]
+
 { #category : 'perspectives' }
 AHModel >> perspectiveEcology [
 	"The land covers, the farms of each actor, and the actors and their cattle as pictures"
@@ -529,6 +615,13 @@ AHModel >> plotsCoveredBy: aTypeOfCover [
 	"return the cells covered by aTypeOfCover"
 
 	^ self thePlots select: [ :c | c cover isKindOf: aTypeOfCover ]
+]
+
+{ #category : 'probes' }
+AHModel >> soyaSize [
+	"return the size of the soya"
+	<probe>
+	^ (self plotsCoveredBy: AHSoya) size
 ]
 
 { #category : 'control' }

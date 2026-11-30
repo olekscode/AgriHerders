@@ -4,10 +4,27 @@ Class {
 	#instVars : [
 		'herd'
 	],
+	#classInstVars : [
+		'fullyRespectRules'
+	],
 	#category : 'AgriHerders-Model-coreModel',
 	#package : 'AgriHerders-Model',
 	#tag : 'coreModel'
 }
+
+{ #category : 'accessing' }
+AHHerder class >> fullyRespectRules [
+
+	<parameterBooleanDefault: true>
+
+	^ fullyRespectRules
+]
+
+{ #category : 'accessing' }
+AHHerder class >> fullyRespectRules: anObject [
+
+	fullyRespectRules := anObject
+]
 
 { #category : 'controlling' }
 AHHerder >> aggregateHerds [
@@ -119,12 +136,14 @@ AHHerder >> dry_MoveOneCattleBatch: aBatch [
 	aBatch needs > 0 ifTrue: [
 			visitedPlots addAll:
 				(aBatch moveAndFeedOnPlots: self openedPlotsWithBiomass) ].
+			
 	"2- Puis sur les natural plots"
 	aBatch needs > 0 ifTrue: [
 		visitedPlots addAll: (self moveToNaturalPlotsOneCattleBatch: aBatch) ].
 	aBatch updateCorporalCondition.
+	
 	"3- Enfin, si mes vaches sont encore affamées, je les envoie dans des parcelles cultivées"
-	aBatch isStarving ifTrue: [
+	(aBatch isStarving and: [self fullyRespectRules not]) ifTrue: [
 			conflictingPlots := aBatch moveAndFeedOnPlots:
 				                    (self anyPlotsWithBiomass "self plotsWithBiomassAround: visitedPlots").
 			(conflictingPlots select: [ :c | c isOpenForCorraling not ]) do: [
@@ -183,6 +202,12 @@ AHHerder >> forestPlotsWithBiomass [
 	"retourne toutes les plots en foret avec biomasse"
 
 	^ self forestPlots select: [ :c | c cover ingestibleBiomass > 0 ]
+]
+
+{ #category : 'accessing' }
+AHHerder >> fullyRespectRules [
+"answer if the herder fully respect the social rules, ie even if his herd is starving, it wont enter into a field"
+	^self class fullyRespectRules
 ]
 
 { #category : 'accessing' }
@@ -322,7 +347,7 @@ AHHerder >> rainy_MoveOneCattleBatch: aBatch [
 	visitedPlots := self moveToNaturalPlotsOneCattleBatch: aBatch.
 	aBatch updateCorporalCondition.
 	"Si mes vaches sont encore affamées, je les envoie dans des parcelles cultivées"
-	aBatch isStarving ifTrue: [
+	(aBatch isStarving and: [self fullyRespectRules not]) ifTrue: [
 			conflictingPlots := aBatch moveAndFeedOnPlots: self anyPlotsWithBiomass. "self plotsWithBiomassAround: visitedPlots"
 			conflictingPlots "select: [ :c | c isOpenForCorraling not ])" do: [ :p | p conflicts: p conflicts + 1 ]. 
 			visitedPlots addAll: conflictingPlots.
