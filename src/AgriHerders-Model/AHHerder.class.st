@@ -15,7 +15,7 @@ Class {
 { #category : 'accessing' }
 AHHerder class >> fullyRespectRules [
 
-	<parameterBooleanDefault: true>
+	<parameterBooleanDefault: false>
 
 	^ fullyRespectRules
 ]
