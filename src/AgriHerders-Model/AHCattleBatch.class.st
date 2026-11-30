@@ -276,13 +276,6 @@ AHCattleBatch >> defecateOn: visitedPlots [
 		plot soilFertility: plot soilFertility + (qtyFaecesPerPlot / 2) ]
 ]
 
-{ #category : 'controlling' }
-AHCattleBatch >> delete [ 
-self owner ifNotNil: [ owner herd remove: self ifAbsent: [nil] ].
-super delete.
-
-]
-
 { #category : 'accessing parameters' }
 AHCattleBatch >> faecesPerDay [
 "2.8. kg/day"
@@ -404,14 +397,14 @@ Si Condition_moyenne_annuelle < 2 :
 Morts_naturelles = heads × Taux_mortalité"
 
 	| taux_mortalité |
-	"self corporalCondition = 0 ifTrue: [ ^self delete ]."
+	"self corporalCondition = 0 ifTrue: [ ^self die ]."
 	taux_mortalité := self class naturalMortalityRate "0.02".
 	(self corporalCondition between: 2 and: 4) ifTrue: [
 		taux_mortalité := taux_mortalité + 0.1 ].
 	self corporalCondition < 2 ifTrue: [
 		taux_mortalité := taux_mortalité + self class harvestingMortalityRate "0.2" ].
 	self heads: (heads - (heads * taux_mortalité)) "rounded".
-	self heads < 1 ifTrue: [ self delete ]
+	self heads < 1 ifTrue: [ self die ]
 ]
 
 { #category : 'accessing' }
@@ -436,6 +429,14 @@ AHCattleBatch >> owner [
 AHCattleBatch >> owner: anObject [
 
 	owner := anObject
+]
+
+{ #category : 'controlling' }
+AHCattleBatch >> removedFromModel [
+	"I leave the herd of my owner"
+
+	super removedFromModel.
+	self owner ifNotNil: [ :herder | herder herd remove: self ifAbsent: [ nil ] ]
 ]
 
 { #category : 'control' }

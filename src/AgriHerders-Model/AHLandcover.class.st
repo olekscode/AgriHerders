@@ -2,8 +2,7 @@ Class {
 	#name : 'AHLandcover',
 	#superclass : 'CMEntity',
 	#instVars : [
-		'cell',
-		'isDead'
+		'cell'
 	],
 	#category : 'AgriHerders-Model-coreModel',
 	#package : 'AgriHerders-Model',
@@ -56,25 +55,6 @@ AHLandcover >> dryStep [
 AHLandcover >> hasBeenHarvested [
 "Répond si le cover a été récolté ou non."
 ^ false
-]
-
-{ #category : 'initialization' }
-AHLandcover >> initialize [
-
-	super initialize.
-	isDead := false
-]
-
-{ #category : 'accessing' }
-AHLandcover >> isDead [
-
-	^ isDead
-]
-
-{ #category : 'accessing' }
-AHLandcover >> isDead: anObject [
-
-	isDead := anObject
 ]
 
 { #category : 'testing' }
