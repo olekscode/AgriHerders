@@ -400,8 +400,7 @@ AHModel >> initFarmsAndAgents [
 	"act, c'est l'acteur en question, self allEntities est une collection de mes cinq acteurs"
 	(self allEntitiesOfClass: AHActor) do: [ :act |
 			act territory: self thePlots.
-			act others: (self allEntitiesOfClass: AHActor).
-			act others remove: act ]
+			act others: ((self allEntitiesOfClass: AHActor) copyWithout: act) ]
 ]
 
 { #category : 'initialization' }
@@ -532,7 +531,7 @@ AHModel >> stepDrySeason [
 	self @@ AHActor do: #resetHarvest.
 	self @@ AHActor do: #harvest.
 	self thePlots do: #stepDrySeason. "Evolution naturelle des couverts"
-	(self shuffled: (self allEntitiesOfClass: AHHerder)) do: #moveHerd.
+	(self @@? AHHerder) do: #moveHerd.
 	self @@ AHActor do: #sow.
 	self @@ AHCattleBatch reverseDo: #naturalMortality
 ]
@@ -543,14 +542,14 @@ AHModel >> stepRainySeason [
 
 	self @@ AHActor do: #harvestCasava.
 	self thePlots do: #stepRainySeason.
-	(self shuffled: (self allEntitiesOfClass: AHHerder)) do: #moveHerd.
+	(self @@? AHHerder) do: #moveHerd.
 	self @@ AHCattleBatch reverseDo: #naturalMortality.
 	self @@ AHCattleBatch do: #reproduce.
 	"Farms expansion"
 	doesPopulationGrow ifTrue: [ "comme currentTime est toujours impair en rainyStep, il faut rajouter 1"
 			(self currentTimeStep + 1 / (self expansionFrequency * 2))
 				isInteger ifTrue: [
-				(self shuffled: self @@ AHFarmer) do: #expandFarm ] ]
+				(self @@? AHFarmer) do: #expandFarm ] ]
 ]
 
 { #category : 'control' }
