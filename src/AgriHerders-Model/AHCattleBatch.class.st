@@ -276,6 +276,15 @@ AHCattleBatch >> defecateOn: visitedPlots [
 		plot soilFertility: plot soilFertility + (qtyFaecesPerPlot / 2) ]
 ]
 
+{ #category : 'controlling' }
+AHCattleBatch >> die [
+	"I leave the herd of my owner"
+
+	super die.
+	self owner ifNotNil: [ :herder |
+		herder herd remove: self ifAbsent: [ nil ] ]
+]
+
 { #category : 'accessing parameters' }
 AHCattleBatch >> faecesPerDay [
 "2.8. kg/day"
@@ -429,14 +438,6 @@ AHCattleBatch >> owner [
 AHCattleBatch >> owner: anObject [
 
 	owner := anObject
-]
-
-{ #category : 'controlling' }
-AHCattleBatch >> removedFromModel [
-	"I leave the herd of my owner"
-
-	super removedFromModel.
-	self owner ifNotNil: [ :herder | herder herd remove: self ifAbsent: [ nil ] ]
 ]
 
 { #category : 'control' }

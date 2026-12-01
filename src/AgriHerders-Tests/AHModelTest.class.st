@@ -56,6 +56,20 @@ AHModelTest >> testConflictsAverageDoesNotDependOnHowOftenItIsRead [
 ]
 
 { #category : 'tests' }
+AHModelTest >> testDeadCattleBatchLeavesTheHerdOfItsOwner [
+
+	| model batch herder |
+	model := (self simulationOf: #initWithAgreement steps: 0) cormasModel.
+	batch := (model allEntitiesOfClass: AHCattleBatch) detect: [ :each |
+		         each owner isNotNil ].
+	herder := batch owner.
+
+	batch die.
+
+	self deny: (herder herd includes: batch)
+]
+
+{ #category : 'tests' }
 AHModelTest >> testFarmsShareTheFarmedPlotsWithoutOverlapping [
 
 	| model farms |
