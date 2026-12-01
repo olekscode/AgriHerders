@@ -6,7 +6,7 @@ Class {
 	#tag : 'coreModel'
 }
 
-{ #category : 'controlling' }
+{ #category : 'control' }
 AHAnnualCrop >> dryStep [
 	"A la fin de la saison seche, l'annual crop devient Fallow"
 
@@ -14,8 +14,7 @@ AHAnnualCrop >> dryStep [
 	super dryStep.
 	self isMature ifTrue: [
 			fallow := self cell setLandcover: AHFallow.
-			fallow biomass: fallow biomass + self residue.
-			isDead := true ]
+			fallow biomass: fallow biomass + self residue ]
 ]
 
 { #category : 'testing' }

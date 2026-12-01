@@ -45,8 +45,7 @@ AHCassava >> dryStep [
 	self isMature ifTrue: [
 			self hasBeenHarvested ifTrue: [
 					fallow := self cell setLandcover: AHFallow.
-					fallow biomass: fallow biomass + self residue.
-					isDead := true ] ]
+					fallow biomass: fallow biomass + self residue ] ]
 ]
 
 { #category : 'accessing' }
@@ -82,13 +81,12 @@ AHCassava >> rainyStep [
 	| fallow resid |
 	self semesterStep.
 	self isMature ifTrue: [
-		self biomass: self residue + self yield. "kg MS/plot"
-		"reduction de la fertilité"
-		self cell soilFertility:
-			(self cell soilFertility - self optimalFertility max: 0).
-		self hasBeenHarvested ifTrue: [
+			self biomass: self residue + self yield. "kg MS/plot"
+			"reduction de la fertilité"
+			self cell soilFertility:
+				(self cell soilFertility - self optimalFertility max: 0).
+			self hasBeenHarvested ifTrue: [
 					resid := self residue.
 					fallow := self cell setLandcover: AHFallow.
-					fallow biomass: fallow biomass + resid.
-					isDead := true ] ]
+					fallow biomass: fallow biomass + resid ] ]
 ]
