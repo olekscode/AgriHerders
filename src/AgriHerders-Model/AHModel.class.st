@@ -528,28 +528,32 @@ AHModel >> plotsCoveredBy: aTypeOfCover [
 AHModel >> stepDrySeason [
 	"t = pair (even) => dry season"
 
-	self @@ AHActor do: #resetHarvest.
-	self @@ AHActor do: #harvest.
-	self thePlots do: #stepDrySeason. "Evolution naturelle des couverts"
-	(self @@? AHHerder) do: #moveHerd.
-	self @@ AHActor do: #sow.
-	self @@ AHCattleBatch reverseDo: #naturalMortality
+	self askInOrder: AHActor toDo: #resetHarvest.
+	self askInOrder: AHActor toDo: #harvest.
+	self askInOrder: self thePlots toDo: #stepDrySeason. "Evolution naturelle des couverts"
+	self askAll: AHHerder toDo: #moveHerd.
+	self askInOrder: AHActor toDo: #sow.
+	self
+		askInOrder: (self @@ AHCattleBatch) reversed
+		toDo: #naturalMortality
 ]
 
 { #category : 'control' }
 AHModel >> stepRainySeason [
 	"t = semester. t impair (odd) => rainy season"
 
-	self @@ AHActor do: #harvestCasava.
-	self thePlots do: #stepRainySeason.
-	(self @@? AHHerder) do: #moveHerd.
-	self @@ AHCattleBatch reverseDo: #naturalMortality.
-	self @@ AHCattleBatch do: #reproduce.
+	self askInOrder: AHActor toDo: #harvestCasava.
+	self askInOrder: self thePlots toDo: #stepRainySeason.
+	self askAll: AHHerder toDo: #moveHerd.
+	self
+		askInOrder: (self @@ AHCattleBatch) reversed
+		toDo: #naturalMortality.
+	self askInOrder: AHCattleBatch toDo: #reproduce.
 	"Farms expansion"
 	doesPopulationGrow ifTrue: [ "comme currentTime est toujours impair en rainyStep, il faut rajouter 1"
 			(self currentTimeStep + 1 / (self expansionFrequency * 2))
 				isInteger ifTrue: [
-				(self @@? AHFarmer) do: #expandFarm ] ]
+				self askAll: AHFarmer toDo: #expandFarm ] ]
 ]
 
 { #category : 'control' }
@@ -557,8 +561,8 @@ AHModel >> stepSemester [
 	"t = 1 => rainy season, si t est pair => dry season"
 
 	<control>
-	self @@ AHPlot do: #resetCowsCounter.
-	self @@ AHCattleBatch do: #setPreviousCC.
+	self askInOrder: AHPlot toDo: #resetCowsCounter.
+	self askInOrder: AHCattleBatch toDo: #setPreviousCC.
 	self isDrySeason
 		ifTrue: [ self stepDrySeason "pair" ]
 		ifFalse: [ self stepRainySeason ].
