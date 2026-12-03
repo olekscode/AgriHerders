@@ -528,27 +528,23 @@ AHModel >> plotsCoveredBy: aTypeOfCover [
 AHModel >> stepDrySeason [
 	"t = pair (even) => dry season"
 
-	self askInOrder: AHActor toDo: #resetHarvest.
-	self askInOrder: AHActor toDo: #harvest.
-	self askInOrder: self thePlots toDo: #stepDrySeason. "Evolution naturelle des couverts"
+	self askAll: AHActor toDo: #resetHarvest.
+	self askAll: AHActor toDo: #harvest.
+	self askAll: self thePlots toDo: #stepDrySeason. "Evolution naturelle des couverts"
 	self askAll: AHHerder toDo: #moveHerd.
-	self askInOrder: AHActor toDo: #sow.
-	self
-		askInOrder: (self @@ AHCattleBatch) reversed
-		toDo: #naturalMortality
+	self askAll: AHActor toDo: #sow.
+	self askAll: AHCattleBatch toDo: #naturalMortality
 ]
 
 { #category : 'control' }
 AHModel >> stepRainySeason [
 	"t = semester. t impair (odd) => rainy season"
 
-	self askInOrder: AHActor toDo: #harvestCasava.
-	self askInOrder: self thePlots toDo: #stepRainySeason.
+	self askAll: AHActor toDo: #harvestCasava.
+	self askAll: self thePlots toDo: #stepRainySeason.
 	self askAll: AHHerder toDo: #moveHerd.
-	self
-		askInOrder: (self @@ AHCattleBatch) reversed
-		toDo: #naturalMortality.
-	self askInOrder: AHCattleBatch toDo: #reproduce.
+	self askAll: AHCattleBatch toDo: #naturalMortality.
+	self askAll: AHCattleBatch toDo: #reproduce.
 	"Farms expansion"
 	doesPopulationGrow ifTrue: [ "comme currentTime est toujours impair en rainyStep, il faut rajouter 1"
 			(self currentTimeStep + 1 / (self expansionFrequency * 2))
@@ -561,8 +557,8 @@ AHModel >> stepSemester [
 	"t = 1 => rainy season, si t est pair => dry season"
 
 	<control>
-	self askInOrder: AHPlot toDo: #resetCowsCounter.
-	self askInOrder: AHCattleBatch toDo: #setPreviousCC.
+	self askAll: AHPlot toDo: #resetCowsCounter.
+	self askAll: AHCattleBatch toDo: #setPreviousCC.
 	self isDrySeason
 		ifTrue: [ self stepDrySeason "pair" ]
 		ifFalse: [ self stepRainySeason ].
