@@ -213,9 +213,9 @@ AHPlot >> resetCowsCounter [
 { #category : 'controlling' }
 AHPlot >> setLandcover: aTypeOfLandcover [
 	self cover ifNotNil: [ self cover die ].
-	self cover: (self cormasModel newEntity: aTypeOfLandcover).
+	self cover: (self newEntity: aTypeOfLandcover).
 	self cover cell: self.
-	^cover 
+	^cover
 ]
 
 { #category : 'probes' }

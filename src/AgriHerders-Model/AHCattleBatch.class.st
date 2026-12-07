@@ -476,7 +476,7 @@ AHCattleBatch >> splitInTwo [
 
 	| newBatch |
 	self heads > self class maximumSize ifFalse: [ ^ nil ].
-	newBatch := self cormasModel newEntity: self class.
+	newBatch := self newEntity: self class.
 	newBatch heads: (self heads / 2) rounded.
 	self heads: self heads - newBatch heads.
 	newBatch owner: self owner.
